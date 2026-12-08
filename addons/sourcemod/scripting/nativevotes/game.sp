@@ -2358,8 +2358,27 @@ static void TF2CSGO_DisplayVote(NativeVote vote, int[] clients, int num_clients,
 			{
 				bfStart.WriteString(details);
 			}
+
 			bfStart.WriteBool(bYesNo);
-			bfStart.WriteByte(Data_GetTarget(vote) - 1);
+
+		    int targetUserId = Data_GetTarget(vote);
+		    if (targetUserId > 0)
+		    {
+		        int targetClient = GetClientOfUserId(targetUserId);
+		        if (targetClient > 0 && targetClient <= MaxClients)
+		        {
+		            bfStart.WriteByte(targetClient);
+		        }
+		        else
+		        {
+		            bfStart.WriteByte(0);
+		        }
+		    }
+		    else
+		    {
+		        bfStart.WriteByte(0);
+		    }
+
 			if (g_AppID == 3545060) // Team Fortress 2 Classified
 			{
 				bfStart.WriteFloat(GetGameTime() + end_time);
