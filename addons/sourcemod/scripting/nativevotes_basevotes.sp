@@ -554,14 +554,17 @@ public Handler_VoteCallback(Handle:menu, MenuAction:action, param1, param2)
 						{
 							CPrintToChatAllEx(client, "%t", "Kicked target", "_s", g_VoteInfo[VOTE_NAME]);					
 							LogAction(-1, g_VoteClient[VOTE_CLIENTID], "Vote kick successful, kicked \"%L\" (reason \"%s\")", g_VoteClient[VOTE_CLIENTID], g_VoteArg);
-							
-							if (g_SourceBans)
+							if (IsFakeClient(g_VoteClient[VOTE_CLIENTID]))
+							{
+								KickClient(g_VoteClient[VOTE_CLIENTID], "%s", g_VoteArg);
+							}
+							else if (g_SourceBans)
 							{
 								SBPP_BanPlayer(0, g_VoteClient[VOTE_CLIENTID], g_ConVars[sv_vote_kick_ban_duration].IntValue, g_VoteArg);
 							}
 							else if (g_ConVars[sv_vote_kick_ban_duration].IntValue < 0)
 							{
-								KickClient(g_VoteClient[VOTE_CLIENTID], g_VoteArg);
+								KickClient(g_VoteClient[VOTE_CLIENTID], "%s", g_VoteArg);
 							}
 							else
 							{
