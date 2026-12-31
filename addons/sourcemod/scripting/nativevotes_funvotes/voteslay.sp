@@ -120,7 +120,7 @@ public int MenuHandler_Slay(Handle menu, MenuAction action, int param1, int para
 		}
 		case MenuAction_Select:
 		{
-			char info[32], name[32];
+			char info[32], name[MAX_NAME_LENGTH];
 			int userid, target;
 			GetMenuItem(menu, param2, info, sizeof(info), _, name, sizeof(name));
 			userid = StringToInt(info);
