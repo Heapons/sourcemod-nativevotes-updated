@@ -12,7 +12,6 @@ nv_plugs+=("nativevotes_funvotes")
 nv_plugs+=("nativevotes_mapchooser")
 nv_plugs+=("nativevotes_nominations")
 nv_plugs+=("nativevotes_rockthevote")
-nv_plugs+=("nativevotes_voterp")
 nv_plugs+=("nativevotes_votescramble")
 
 # we start in git root
