@@ -55,7 +55,7 @@ public Plugin myinfo =
 	name = "NativeVotes | MapChooser",
 	author = "AlliedModders LLC and Powerlord",
 	description = "Automated Map Voting",
-	version = "26w31a",
+	version = "26w53a",
 	url = "https://github.com/Heapons/sourcemod-nativevotes-updated/"
 };
 
@@ -184,10 +184,13 @@ public void OnPluginStart()
 	g_ConVars[mapcycle_exclude]      		= CreateConVar("sm_mapcycle_exclude", ".*test.*|background01|^tr.*$", "Specifies which maps shouldn't be automatically added with a regex pattern.");
 
 	EngineVersion engine = GetEngineVersion();
-	if (engine != Engine_SDK2013 && engine == Engine_TF2)
+	switch (engine)
 	{
-		g_ConVars[workshop_map_collection]  = CreateConVar("sm_workshop_map_collection", "", "Specifies the workshop collection to fetch the maps from.");
-		g_ConVars[workshop_cleanup] 		= CreateConVar("sm_workshop_map_cleanup", "0", "Specifies whether or not to automatically workshop maps on map change.", _, true, 0.0, true, 1.0);
+		case Engine_TF2, Engine_CSGO:
+		{
+			g_ConVars[workshop_map_collection]  = CreateConVar("sm_workshop_map_collection", "", "Specifies the workshop collection to fetch the maps from.");
+			g_ConVars[workshop_cleanup] 		= CreateConVar("sm_workshop_map_cleanup", "0", "Specifies whether or not to automatically workshop maps on map change.", _, true, 0.0, true, 1.0);
+		}
 	}
 
 	RegAdminCmd("sm_mapvote", Command_MapVote, ADMFLAG_CHANGEMAP, "Forces MapChooser to attempt to run a map vote now.");
@@ -209,6 +212,8 @@ public void OnPluginStart()
 		{
 			HookEvent("teamplay_restart_round", Event_TeamplayRestartRound);
 			HookEvent("arena_win_panel", Event_TeamplayWinPanel);
+            HookEvent("mvm_wave_failed", Event_WaveFailed);
+            HookEvent("mvm_mission_complete", Event_MissionComplete);
 		}
 		else if (strcmp(folder, "nucleardawn") == 0)
 		{
@@ -314,7 +319,7 @@ public void OnLibraryRemoved(const char[] name)
 
 public void OnConfigsExecuted()
 {
-	if (g_ConVars[workshop_cleanup] != null && g_ConVars[workshop_cleanup].BoolValue)
+	if (g_ConVars[workshop_cleanup] && g_ConVars[workshop_cleanup].BoolValue)
 	{
 		CleanupWorkshopMaps();
 	}
@@ -527,7 +532,7 @@ public Action Timer_StartMapVote(Handle timer, DataPack data)
 public void Event_TeamplayRestartRound(Event event, const char[] name, bool dontBroadcast)
 {
 	/* Game got restarted - reset our round count tracking */
-	g_TotalRounds = 0;	
+	g_TotalRounds = 0;
 }
 
 public void Event_TeamplayWinPanel(Event event, const char[] name, bool dontBroadcast)
@@ -660,6 +665,45 @@ public void Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast
 	{
 		InitiateVote(MapChange_MapEnd, null);
 	}
+}
+
+public void Event_WaveFailed(Event event, const char[] name, bool dontBroadcast)
+{
+    if (!g_MapList.Length || !g_ConVars[mapvote_endvote].BoolValue || g_MapVoteCompleted || g_HasVoteStarted)
+    {
+        return;
+    }
+
+    int entity = FindEntityByClassname(-1, "tf_objective_resource");
+    if (entity == -1 || !IsValidEntity(entity))
+    {
+        return;
+    }
+
+    int currentWave = GetEntProp(entity, Prop_Data, "m_nMannVsMachineWaveCount");
+    int maxWaves = GetEntProp(entity, Prop_Data, "m_nMannVsMachineMaxWaveCount");
+
+    if (maxWaves <= 0)
+    {
+        return;
+    }
+
+    if (currentWave == maxWaves)
+    {
+        InitiateVote(MapChange_MapEnd, null);
+    }
+}
+
+public void Event_MissionComplete(Event event, const char[] name, bool dontBroadcast)
+{
+    if (!g_MapList.Length || !g_ConVars[mapvote_endvote].BoolValue || g_MapVoteCompleted || g_HasVoteStarted)
+    {
+        return;
+    }
+
+    g_ChangeMapAtRoundEnd = true;
+    g_ChangeMapInProgress = true;
+    CreateTimer(10.0, Timer_ChangeMap, INVALID_HANDLE, TIMER_FLAG_NO_MAPCHANGE);
 }
 
 public Action Command_MapVote(int client, int args)
@@ -1749,7 +1793,7 @@ void PopulateMapList()
 	delete fastdl;
 
 	// Workshop
-	if (g_ConVars[workshop_map_collection] != null)
+	if (g_ConVars[workshop_map_collection])
 	{
 		char workshopCollection[64];
 		g_ConVars[workshop_map_collection].GetString(workshopCollection, sizeof(workshopCollection));
