@@ -147,7 +147,7 @@ public int MenuHandler_Confirm(Handle menu, MenuAction action, int param1, int p
 		}
 		case MenuAction_Select:
 		{
-			char maps[5][64];
+			char maps[5][PLATFORM_MAX_PATH];
 			int selectedmaps = GetArraySize(g_SelectedMaps);
 			for (int i = 0; i < selectedmaps; i++)
 			{
