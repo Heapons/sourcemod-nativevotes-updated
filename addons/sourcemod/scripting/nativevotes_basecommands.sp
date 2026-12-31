@@ -47,7 +47,7 @@ public Plugin myinfo =
 	name = "NativeVotes | Basic Commands",
 	author = "Powerlord and AlliedModders LLC",
 	description = "Revote and Cancel support for NativeVotes",
-	version = "26w15a",
+	version = "26w53a",
 	url = "https://github.com/Heapons/sourcemod-nativevotes-updated/"
 }
 

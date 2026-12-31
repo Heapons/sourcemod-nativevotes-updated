@@ -47,7 +47,7 @@ public Plugin myinfo =
 	name = "NativeVotes | Map Nominations",
 	author = "AlliedModders LLC and Powerlord",
 	description = "Provides Map Nominations",
-	version = "26w15a",
+	version = "26w53a",
 	url = "https://github.com/Heapons/sourcemod-nativevotes-updated/"
 };
 

@@ -47,7 +47,7 @@ public Plugin myinfo =
 	name = "NativeVotes | Fun Votes",
 	author = "Powerlord and AlliedModders LLC",
 	description = "NativeVotes Fun Vote Commands",
-	version = "26w15a",
+	version = "26w53a",
 	url = "https://github.com/Heapons/sourcemod-nativevotes-updated/"
 };
 
@@ -498,10 +498,8 @@ float GetVotePercent(int votes, int totalVotes)
 bool TestVoteDelay(int client)
 {
 	int delay = Internal_CheckVoteDelay();
-	if (client <= 0 || GetUserFlagBits(client) & ADMFLAG_GENERIC)
-	{
+	if (client == 0)
 		delay = 0;
-	}
 
 	if (delay > 0)
 	{

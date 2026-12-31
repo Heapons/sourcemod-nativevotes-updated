@@ -149,7 +149,7 @@ public Plugin myinfo =
 	name = "NativeVotes",
 	author = "Powerlord",
 	description = "Voting API to use the game's native vote panels. Compatible with L4D, L4D2, TF2, and CS:GO.",
-	version = "26w15a",
+	version = "26w53a",
 	url = "https://github.com/Heapons/sourcemod-nativevotes-updated/"
 }
 
@@ -696,7 +696,7 @@ public Action Command_Vote(int client, const char[] command, int argc)
 	int item = Game_ParseVote(option);
 	
 	// Make sure we don't go out of bounds on the vote
-	if (item == NATIVEVOTES_VOTE_INVALID || item > g_Items)
+	if (item == NATIVEVOTES_VOTE_INVALID || item < 0 || item >= g_Items)
 	{
 		return Plugin_Handled;
 	}
@@ -1072,33 +1072,16 @@ void DrawHintProgress()
 		}
 		if (showHintCaption)
 		{
-			char baseText[TRANSLATION_LENGTH];
-			Format(baseText, sizeof(baseText), "%t", "Vote Count", g_NumVotes, g_TotalClients, iTimeRemaining);
+			char caption[1024];
 			if (isMultVote && leaderList[0] != '\0')
 			{
-				int baseLen = strlen(baseText);
-				int maxLeaderLen = 256 - baseLen - 1;
-				if (maxLeaderLen < 1)
-				{
-					char caption[1024];
-					Format(caption, sizeof(caption), "%t", "Vote Count", g_NumVotes, g_TotalClients, iTimeRemaining);
-					SendInstructorHint(client, caption);
-				}
-				else
-				{
-					char[] cappedLeaders = new char[maxLeaderLen + 1];
-					BuildVoteLeaders(cappedLeaders, maxLeaderLen + 1);
-					char caption[1024];
-					Format(caption, sizeof(caption), "%s\n%s", baseText, cappedLeaders);
-					SendInstructorHint(client, caption);
-				}
+				Format(caption, sizeof(caption), "%t\n%s", "Vote Count", g_NumVotes, g_TotalClients, iTimeRemaining, leaderList);
 			}
 			else
 			{
-				char caption[1024];
 				Format(caption, sizeof(caption), "%t", "Vote Count", g_NumVotes, g_TotalClients, iTimeRemaining);
-				SendInstructorHint(client, caption);
 			}
+			SendInstructorHint(client, caption);
 		}
 	}
 }
@@ -1128,7 +1111,7 @@ void BuildVoteLeaders(char[] leaderList, int leaderListSize)
 	for (int i = 0; i < num_items; i++)
 	{
 		int cur_item = votes[i][VOTEINFO_ITEM_INDEX];
-		char choice[1024];
+		char choice[256];
 		Data_GetItemDisplay(g_hCurVote, cur_item, choice, sizeof(choice));
 		char line[1024];
 		Format(line, sizeof(line), "%i. %s: (%i)", i + 1, choice, votes[i][VOTEINFO_ITEM_VOTES]);
