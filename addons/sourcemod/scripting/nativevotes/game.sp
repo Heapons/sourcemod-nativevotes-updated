@@ -40,9 +40,6 @@
 
 #include <sourcemod>
 
-#define L4DL4D2_COUNT						2
-#define TF2CSGO_COUNT						5
-
 #define INVALID_ISSUE						-1
 
 //----------------------------------------------------------------------------
@@ -954,7 +951,12 @@ stock void Game_UpdateClientCount(int num_clients)
 public Action Game_ResetVote(Handle timer)
 {
 	g_hVoteTimer = null;
-	
+
+	if (timer != null && Game_IsVoteInProgress())
+	{
+		return Plugin_Continue;
+	}
+
 	switch(g_EngineVersion)
 	{
 		case Engine_Left4Dead, Engine_Left4Dead2:
@@ -2361,18 +2363,10 @@ static void TF2CSGO_DisplayVote(NativeVote vote, int[] clients, int num_clients,
 
 			bfStart.WriteBool(bYesNo);
 
-		    int targetUserId = Data_GetTarget(vote);
-		    if (targetUserId > 0)
+		    int targetClient = GetClientOfUserId(Data_GetTarget(vote));
+		    if (targetClient > 0 && targetClient <= MaxClients)
 		    {
-		        int targetClient = GetClientOfUserId(targetUserId);
-		        if (targetClient > 0 && targetClient <= MaxClients)
-		        {
-		            bfStart.WriteByte(targetClient);
-		        }
-		        else
-		        {
-		            bfStart.WriteByte(0);
-		        }
+		        bfStart.WriteByte(targetClient);
 		    }
 		    else
 		    {
@@ -2539,7 +2533,7 @@ stock static void CSGO_DisplayVoteSetup(int client, ArrayList hVoteTypes)
 		char voteIssue[128];
 		
 		CallVoteListData voteData;
-		hVoteTypes.GetArray(i, voteData.CallVoteList_VoteType);
+		hVoteTypes.GetArray(i, voteData, sizeof(CallVoteListData));
 		
 		Game_OverrideTypeToVoteString(voteData.CallVoteList_VoteType, voteIssue, sizeof(voteIssue));
 		
