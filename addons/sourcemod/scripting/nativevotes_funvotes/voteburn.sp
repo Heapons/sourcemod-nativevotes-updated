@@ -164,7 +164,7 @@ public Action Command_VoteBurn(int client, int args)
 		return Plugin_Handled;
 	}
 	
-	char text[256], arg[64];
+	char text[256], arg[MAX_NAME_LENGTH];
 	GetCmdArgString(text, sizeof(text));
 	
 	BreakString(text, arg, sizeof(arg));
